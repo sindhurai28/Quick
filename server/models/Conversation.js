@@ -1,23 +1,52 @@
 const mongoose = require("mongoose");
 
+const conversationSchema = new mongoose.Schema(
+  {
+    buyer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-const conversationSchema = new mongoose.Schema({
+    seller: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-    members:[
-        {
-            type:mongoose.Schema.Types.ObjectId,
-            ref:"User"
-        }
-    ]
+    product: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
 
-},
-{
-    timestamps:true
-});
+    lastMessage: {
+      type: String,
+      default: "",
+    },
 
+    unreadBuyer: {
+      type: Number,
+      default: 0,
+    },
 
-module.exports =
-mongoose.model(
-    "Conversation",
-    conversationSchema
+    unreadSeller: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Prevent duplicate conversations for the same buyer-product pair
+conversationSchema.index(
+  { buyer: 1, product: 1 },
+  { unique: true }
+);
+
+module.exports = mongoose.model(
+  "Conversation",
+  conversationSchema
 );
